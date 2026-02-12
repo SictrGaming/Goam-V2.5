@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Goam</title>
+    <link rel="stylesheet" href="Style/style.css" />
+    <link rel="icon" href="./icons/ICO/Synch.ico" type="image/png" />
+    <link rel="stylesheet" href="Style/icon-style.css" />
+  </head>
+  <body>
+    <!-- Topbar ala Spotify -->
+    <header class="topbar">
+      <div class="aseli-topbar">
+        <div class="topbar-left">
+          <a href="update.html" target="_blank" class="logo-title">Goam</a>
+        </div>
+
+        <div class="topbar-center">
+          <div class="search-nav">
+            <i
+              class="fi fi-rr-search search-icon"
+              style="transform: scale(1.5); padding-left: 12px;"
+            ></i>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Cari lagu, artis, atau id"
+            />
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <small class="topbar-help">
+            Bisa mencari pakai ID, nama lagu, dan artist
+          </small>
+        </div>
+      </div>
+
+      <div id="result"></div>
+    </header>
+
+    <!-- Boss -->
+    <div class="container">
+      <div class="stars-layer">
+        <span class="star">✦</span>
+        <span class="star">✧</span>
+        <span class="star">*</span>
+        <span class="star">✺</span>
+        <span class="star">✶</span>
+        <span class="star">•</span>
+        <span class="star">✦</span>
+        <span class="star">✧</span>
+        <span class="star">*</span>
+        <span class="star">✺</span>
+        <span class="star">✶</span>
+        <span class="star">•</span>
+      </div>
+
+      <main>
+        <!-- Tentang Lagu -->
+        <div id="result2">
+          <div class="transisi">
+            <img id="songIcon" src="" alt="" />
+          </div>
+        </div>
+
+        <!-- Lirik -->
+        <div id="lyrics" class="lyrics-box"></div>
+
+        <!-- Deskripsi -->
+        <div
+          style="margin: 40px; padding: 20px; border-radius: 15px;"
+          id="deskripsi"
+        >
+          <p id="description"></p>
+        </div>
+
+        <!-- Queue + Playlist -->
+        <div class="song-info-container">
+          <div class="icon-description-box"></div>
+        </div>
+        <button id="btnAddPlaylist">+ Playlist</button>
+
+        <!-- Info samping -->
+        <aside class="info-box">
+          <h3>🌸 Fatma Salon Banda Aceh</h3>
+          <p>
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Amet, dicta
+            et voluptates modi porro ad illum veritatis fuga aliquam sunt aut
+            illo laborum, exercitationem consequatur, temporibus nobis enim odio
+            fugit.
+          </p>
+          <p>
+            <strong>Alamat:</strong> Jl. T. Hasan Dek, simpang surabaya, Kec.
+            Simpang Surabaya, Kota Banda Aceh, Aceh 23241
+          </p>
+          <p>
+            <strong>Jam Buka:</strong> Setiap hari, 08.00–22.00 WIB
+          </p>
+        </aside>
+      </main>
+    </div>
+    <!-- Boss -->
+
+<!-- Audio Bottom Player ala Spotify -->
+<div class="audio-bottom-player">
+  <audio id="audioPlayer"></audio>
+
+  <div class="player-flex">
+    <!-- DIV 1: info lagu + add playlist -->
+    <div class="player-col player-left">
+      <!-- img lagu -->
+      <img id="bottomSongImg" src="icons/undefined.jpg" alt="Cover" class="player-cover" />
+
+      <!-- anak div 1: judul + artist (grid/column) -->
+      <div class="player-track-info">
+        <span id="bottomSongTitle" class="track-title"></span>
+        <span id="bottomSongArtist" class="track-artist"></span>
+      </div>
+
+      <!-- anak div 3: button add playlist -->
+      <div class="player-add-wrapper">
+        <button id="bottomAddToPlaylist" class="btn-add-playlist-small">
+          <i class="fi fi-rr-add"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- DIV 2: kontrol utama (grid) -->
+    <div class="player-col player-center">
+      <!-- anak div 1 (div2): tombol prev, backward 5s, play, next, forward 10s, repeat, V -->
+      <div class="player-center-top">
+        <!-- < 5s - -->
+        <button
+          id="btnBackward"
+          class="audio-btn buttons"
+          title="Backward 5s"
+        >
+          <i class="fi fi-rr-angle-small-left" style="padding-top: 2px;"></i>
+          <span style="font-size: 0.75rem; margin: 0 2px;">5s</span>
+          <i class="fi fi-rr-minus-small" style="padding-top: 2px;"></i>
+        </button>
+
+        <!-- Prev -->
+        <button 
+          id="btnPrev" 
+          class="audio-btn buttons" 
+          title="Previous"
+        >
+          <i
+            class="fi fi-rr-rewind"
+            style="display: grid; justify-content: center;"
+          ></i>
+        </button>
+
+        <!-- Play / Pause -->
+        <button 
+          id="playPauseBtn" 
+          class="audio-btn buttons"
+          >
+          <span id="playIcon">
+            <i
+              class="fi fi-rr-play"
+              style="display: grid; justify-content: center;"
+            ></i>
+          </span>
+          <span id="pauseIcon" style="display: none;">
+            <i
+              class="fi fi-rr-pause-circle"
+              style="display: grid; justify-content: center;"
+            ></i>
+          </span>
+        </button>
+
+        <!-- Next -->
+        <button 
+          id="btnNext" 
+          class="audio-btn buttons" 
+          title="Next">
+          <i
+            class="fi fi-rr-forward"
+            style="display: grid; justify-content: center;"
+          ></i>
+        </button>
+
+        <!-- + 10s > -->
+        <button
+          id="btnForward"
+          class="audio-btn buttons"
+          title="Forward 10s"
+        >
+          <i class="fi fi-rr-plus-small" style="padding-top: 2px;"></i>
+          <span style="font-size: 0.75rem; margin: 0 2px;">10s</span>
+          <i class="fi fi-rr-angle-small-right" style="padding-top: 2px;"></i>
+        </button>
+
+        <!-- Repeat -->
+        <button 
+          id="btnLoop" 
+          class="audio-btn buttons" 
+          title="Repeat">
+          <i
+            class="fi fi-rr-arrows-repeat"
+            style="display: grid; justify-content: center;"
+          ></i>
+        </button>
+
+        <!-- Tombol V (speed) -->
+        <button
+          id="toggleSpeedPanel"
+          class="audio-btn toggle-speed-btn"
+          title="Kecepatan"
+        >
+          <i class="fi fi-rr-angle-small-up" id="toggleSpeedIcon"></i>
+        </button>
+      </div>
+
+      <!-- anak div 2 (div2): progress + waktu -->
+      <div class="player-center-bottom">
+        <input
+          type="range"
+          id="audioProgress"
+          min="0"
+          max="100"
+          value="0"
+          class="player-progress"
+        />
+        <span id="audioTime" class="player-time">00:00 / 00:00</span>
+      </div>
+
+      <!-- Panel kecepatan (transisi slide) -->
+      <div id="audioControls" class="control-panel speed-panel">
+        <div class="speed-controls">
+          <button data-speed="0.2" class="speed-btn" title="0.2x Speed">
+            0.2x
+          </button>
+          <button data-speed="0.5" class="speed-btn" title="0.5x Speed">
+            0.5x
+          </button>
+          <button data-speed="0.75" class="speed-btn" title="0.75x Speed">
+            0.75x
+          </button>
+          <button data-speed="1" class="speed-btn" title="Normal">1x</button>
+          <button data-speed="1.5" class="speed-btn" title="1.5x Speed">
+            1.5x
+          </button>
+          <button data-speed="1.75" class="speed-btn" title="1.75x Speed">
+            1.75x
+          </button>
+          <button data-speed="2" class="speed-btn" title="2x Speed">
+            2x
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIV 3: volume saja -->
+    <div class="player-col player-right">
+      <button id="muteBtn" class="audio-btn">
+        <span id="muteIcon">
+          <i
+            class="fi fi-rr-volume"
+            style="display: grid; justify-content: center;"
+          ></i>
+        </span>
+      </button>
+
+      <input
+        type="range"
+        id="audioVolume"
+        min="0"
+        max="1"
+        step="0.01"
+        value="1"
+        class="player-volume"
+      />
+    </div>
+  </div>
+</div>
+    
+    <!-- Footer -->
+    <footer>
+      <p>📱 Hubungi saya:</p>
+      <p>
+        IG:
+        <a href="https://instagram.com/cjsajakdidni">@cjsajakdidni</a> |
+        WA: <a href="https://wa.me/+622320004098">Click</a> |
+        Email:
+        <a href="mailto:threeboyscosmetics@gmail.com">Click</a>
+      </p>
+      <p>
+        Discord:
+        <a href="https://discord.com/users/123456789">yourdiscord#1234</a> |
+        GitHub:
+        <a href="https://github.com/sictrgaming">sictrgaming (Kpo Reπ)</a>
+      </p>
+      <small>© 2025 sictrgaming (Kpo Reπ)</small>
+    </footer>
+    <!-- Footer -->
+
+    <!-- Js utama -->
+    <script src="script.js"></script>
+  </body>
+</html>

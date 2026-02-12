@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tambah Lagu - Goam</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel='stylesheet' href='icon-style.css'>
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <h1><a href="index.html">← Goam</a></h1>
+      <h2>Tambah Lagu Baru</h2>
+    </header>
+    
+    <main>
+      <form id="addSongForm" class="add-form">
+        <div class="form-group">
+          <label>ID Lagu *</label>
+          <input type="text" id="songId" required maxlength="20">
+        </div>
+        
+        <div class="form-group">
+          <label>Judul Lagu *</label>
+          <input type="text" id="songTitle" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Artist(s) *</label>
+          <input type="text" id="songArtists" placeholder="pisahkan dengan koma" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Nama File MP3 *</label>
+          <input type="text" id="songFile" placeholder="contoh: lagu.mp3" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Icon *</label>
+          <input type="text" id="songIcon" placeholder="contoh: album1.png" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Tahun Rilis</label>
+          <input type="text" id="songRelease" placeholder="contoh: 2025">
+        </div>
+        
+        <div class="form-group">
+          <label>Deskripsi</label>
+          <textarea id="songDesc" rows="3" placeholder="Opsional"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>Simbol</label>
+          <input type="text" id="songSymbol" placeholder="contoh: ⭐">
+        </div>
+
+        <div class="form-group">
+        <label>Jenis Lirik</label>
+        <select id="lyricsType">
+            <option value="">Tidak simpan lirik</option>
+            <option value="txt">TXT (dengan timestamp [mm:ss])</option>
+            <option value="html">HTML (pakai data-time)</option>
+        </select>
+        </div>
+
+        <div class="form-group">
+        <label>Isi Lirik (sesuai tipe)</label>
+        <textarea id="lyricsContent" rows="8" 
+            placeholder="Opsional. Jika diisi, akan dibuat file di folder lirik/ID.txt atau ID.html"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">💾 Tambah Lagu</button>
+          <button type="reset" id="resetBtn">Reset</button>
+        </div>
+
+      </form>
+      
+      <div id="status" class="status"></div>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('addSongForm');
+    const status = document.getElementById('status');
+    const resetBtn = document.getElementById('resetBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+        const songData = {
+        id: document.getElementById('songId').value.trim(),
+        judul: document.getElementById('songTitle').value.trim(),
+        artists: document.getElementById('songArtists').value.split(',').map(a => a.trim()),
+        file: document.getElementById('songFile').value.trim(),
+        icon: document.getElementById('songIcon').value.trim(),
+        release: document.getElementById('songRelease').value.trim() || '',
+        deskripsi: document.getElementById('songDesc').value.trim(),
+        symbol: document.getElementById('songSymbol').value.trim() || '',
+        special: '',
+        // tambahan
+        lyricsType: document.getElementById('lyricsType').value,
+        lyricsContent: document.getElementById('lyricsContent').value
+        };
+
+      try {
+        status.textContent = '⏳ Menambahkan lagu...';
+        status.className = 'status loading';
+        
+        const response = await fetch('/api/lagu/tambah', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(songData)
+        });
+
+        const result = await response.json();
+        
+        if (response.ok) {
+          status.textContent = `✅ Lagu "${songData.judul}" berhasil ditambahkan!`;
+          status.className = 'status success';
+          form.reset();
+        } else {
+          throw new Error(result.message || 'Gagal menambah lagu');
+        }
+      } catch (error) {
+        status.textContent = `❌ ${error.message}`;
+        status.className = 'status error';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      status.textContent = '';
+      status.className = '';
+    });
+  </script>
+
+  <style>
+    .add-form { max-width: 500px; margin: 20px 0; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+    .form-group input, .form-group textarea { 
+      width: 100%; padding: 10px; border: 1px solid #444; 
+      border-radius: 8px; background: #2a2a2a; color: white; 
+      font-size: 16px; box-sizing: border-box;
+    }
+    .form-group input:focus, .form-group textarea:focus { 
+      outline: none; border-color: #1db954; 
+    }
+    .form-actions { display: flex; gap: 10px; }
+    .form-actions button { 
+      flex: 1; padding: 12px; border: none; border-radius: 8px; 
+      font-size: 16px; cursor: pointer; font-weight: bold;
+    }
+    .form-actions button[type="submit"] { 
+      background: #1db954; color: white; 
+    }
+    .form-actions button[type="submit"]:hover { background: #1ed760; }
+    .form-actions button[type="reset"] { 
+      background: #ff9f1c; color: white; 
+    }
+    .status { 
+      padding: 15px; margin: 20px 0; border-radius: 8px; 
+      font-weight: bold; text-align: center; 
+    }
+    .status.loading { background: #ff9f1c; color: white; }
+    .status.success { background: #1db954; color: white; }
+    .status.error { background: #ff4757; color: white; }
+    header h1 a { color: white; text-decoration: none; }
+  </style>
+</body>
+</html>

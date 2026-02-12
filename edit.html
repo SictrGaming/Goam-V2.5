@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Lagu - Goam</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="icon-style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <h1><a href="index.html">← Goam</a></h1>
+      <h2>Edit Lagu</h2>
+      <small>Masukkan ID lagu yang sudah ada untuk diedit</small>
+    </header>
+
+    <main>
+      <!-- Bagian pilih ID -->
+      <div class="add-form" style="max-width: 500px; margin-bottom: 30px;">
+        <div class="form-group">
+          <label>ID Lagu</label>
+          <input type="text" id="songIdLookup" placeholder="contoh: song001">
+        </div>
+        <div class="form-actions">
+          <button id="btnLoadSong">🔍 Load Lagu</button>
+        </div>
+      </div>
+
+      <!-- Form edit -->
+      <form id="editSongForm" class="add-form" style="max-width: 500px; display:none;">
+        <div class="form-group">
+          <label>ID Lagu (tidak bisa diubah)</label>
+          <input type="text" id="songId" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Judul Lagu *</label>
+          <input type="text" id="songTitle" required>
+        </div>
+
+        <div class="form-group">
+          <label>Artist(s) *</label>
+          <input type="text" id="songArtists" placeholder="pisahkan dengan koma" required>
+        </div>
+
+        <div class="form-group">
+          <label>Nama File MP3 *</label>
+          <input type="text" id="songFile" placeholder="contoh: lagu.mp3" required>
+        </div>
+
+        <div class="form-group">
+          <label>Icon *</label>
+          <input type="text" id="songIcon" placeholder="contoh: album1.png" required>
+        </div>
+
+        <div class="form-group">
+          <label>Tahun Rilis</label>
+          <input type="text" id="songRelease" placeholder="contoh: 2025">
+        </div>
+
+        <div class="form-group">
+          <label>Deskripsi</label>
+          <textarea id="songDesc" rows="3" placeholder="Opsional"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Simbol</label>
+          <input type="text" id="songSymbol" placeholder="contoh: ⭐">
+        </div>
+
+        <hr style="margin: 20px 0; border-color:#444;">
+
+        <div class="form-group">
+          <label>Jenis Lirik</label>
+          <select id="lyricsType">
+            <option value="">Tidak simpan lirik</option>
+            <option value="txt">TXT (dengan timestamp [mm:ss])</option>
+            <option value="html">HTML (pakai data-time)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Isi Lirik</label>
+          <textarea id="lyricsContent" rows="10" placeholder="Lirik akan dimuat jika ada file lirik/id.txt atau lirik/id.html"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">💾 Update Lagu</button>
+          <button type="button" id="btnCancelEdit">Batal</button>
+        </div>
+      </form>
+
+      <div id="status" class="status"></div>
+    </main>
+  </div>
+
+  <script>
+    const songIdLookupInput = document.getElementById('songIdLookup');
+    const btnLoadSong = document.getElementById('btnLoadSong');
+    const form = document.getElementById('editSongForm');
+    const statusBox = document.getElementById('status');
+    const btnCancelEdit = document.getElementById('btnCancelEdit');
+
+    const songIdInput = document.getElementById('songId');
+    const songTitleInput = document.getElementById('songTitle');
+    const songArtistsInput = document.getElementById('songArtists');
+    const songFileInput = document.getElementById('songFile');
+    const songIconInput = document.getElementById('songIcon');
+    const songReleaseInput = document.getElementById('songRelease');
+    const songDescInput = document.getElementById('songDesc');
+    const songSymbolInput = document.getElementById('songSymbol');
+
+    const lyricsTypeSelect = document.getElementById('lyricsType');
+    const lyricsContentTextarea = document.getElementById('lyricsContent');
+
+    function setStatus(msg, type) {
+      statusBox.textContent = msg || '';
+      statusBox.className = 'status';
+      if (type) statusBox.classList.add(type);
+    }
+
+    // Load data lagu + lirik
+    btnLoadSong.addEventListener('click', async () => {
+      const id = songIdLookupInput.value.trim();
+      if (!id) {
+        setStatus('Masukkan ID dulu.', 'error');
+        return;
+      }
+
+      try {
+        setStatus('⏳ Memuat lagu...', 'loading');
+
+        // GET data lagu
+        const resSong = await fetch('/api/lagu/' + encodeURIComponent(id));
+        if (!resSong.ok) {
+          const err = await resSong.json().catch(() => ({}));
+          throw new Error(err.message || 'Gagal memuat data lagu');
+        }
+        const lagu = await resSong.json();
+
+        // Isi form lagu
+        songIdInput.value = lagu.id;
+        songTitleInput.value = lagu.judul || '';
+        songArtistsInput.value = (lagu.artists || []).join(', ');
+        songFileInput.value = lagu.file || '';
+        songIconInput.value = lagu.icon || '';
+        songReleaseInput.value = lagu.release || '';
+        songDescInput.value = lagu.deskripsi || '';
+        songSymbolInput.value = lagu.symbol || '';
+
+        // GET lirik (kalau ada)
+        let lyricsType = '';
+        let lyricsContent = '';
+        try {
+          const resLyric = await fetch('/api/lirik/' + encodeURIComponent(id));
+          if (resLyric.ok) {
+            const data = await resLyric.json();
+            lyricsType = data.type || '';
+            lyricsContent = data.content || '';
+          }
+        } catch (e) {
+          // kalau error baca lirik, abaikan
+        }
+
+        lyricsTypeSelect.value = lyricsType;
+        lyricsContentTextarea.value = lyricsContent;
+
+        form.style.display = 'block';
+        setStatus('✅ Lagu berhasil dimuat. Silakan edit.', 'success');
+      } catch (error) {
+        form.style.display = 'none';
+        setStatus('❌ ' + error.message, 'error');
+      }
+    });
+
+    // Submit update lagu + lirik
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = songIdInput.value.trim();
+      if (!id) {
+        setStatus('ID lagu tidak valid.', 'error');
+        return;
+      }
+
+      const payload = {
+        judul: songTitleInput.value.trim(),
+        artists: songArtistsInput.value.split(',').map(a => a.trim()).filter(Boolean),
+        file: songFileInput.value.trim(),
+        icon: songIconInput.value.trim(),
+        release: songReleaseInput.value.trim(),
+        deskripsi: songDescInput.value.trim(),
+        symbol: songSymbolInput.value.trim(),
+        special: '', // kalau kamu pakai di tempat lain, bisa diatur
+        lyricsType: lyricsTypeSelect.value,
+        lyricsContent: lyricsContentTextarea.value
+      };
+
+      if (!payload.judul || !payload.file || !payload.icon) {
+        setStatus('Judul, file, dan icon wajib diisi.', 'error');
+        return;
+      }
+
+      try {
+        setStatus('⏳ Menyimpan perubahan...', 'loading');
+        const res = await fetch('/api/lagu/' + encodeURIComponent(id), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (!res.ok) {
+          throw new Error(result.message || 'Gagal mengupdate lagu');
+        }
+
+        setStatus('✅ ' + result.message, 'success');
+      } catch (error) {
+        setStatus('❌ ' + error.message, 'error');
+      }
+    });
+
+    btnCancelEdit.addEventListener('click', () => {
+      form.reset();
+      form.style.display = 'none';
+      setStatus('');
+    });
+  </script>
+
+  <style>
+    .add-form { max-width: 500px; margin: 20px 0; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 10px; border: 1px solid #444;
+      border-radius: 8px; background: #2a2a2a; color: white;
+      font-size: 16px; box-sizing: border-box;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      outline: none; border-color: #1db954;
+    }
+    .form-actions { display: flex; gap: 10px; }
+    .form-actions button {
+      flex: 1; padding: 12px; border: none; border-radius: 8px;
+      font-size: 16px; cursor: pointer; font-weight: bold;
+    }
+    .form-actions button[type="submit"],
+    #btnLoadSong {
+      background: #1db954; color: white;
+    }
+    .form-actions button[type="submit"]:hover,
+    #btnLoadSong:hover {
+      background: #1ed760;
+    }
+    #btnCancelEdit {
+      background: #ff9f1c; color: white;
+    }
+    .status {
+      padding: 15px; margin: 20px 0; border-radius: 8px;
+      font-weight: bold; text-align: center;
+    }
+    .status.loading { background: #ff9f1c; color: white; }
+    .status.success { background: #1db954; color: white; }
+    .status.error { background: #ff4757; color: white; }
+    header h1 a { color: white; text-decoration: none; }
+  </style>
+</body>
+</html>
